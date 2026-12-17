@@ -1,0 +1,364 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sahibinden | Rol Hatay</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f4f6;font-family:Arial;color:#292929}
+header{background:#ffdb00;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.logo{font-size:30px;font-weight:900}
+.logo small{display:block;font-size:12px;font-weight:normal}
+button{border:0;padding:12px 17px;border-radius:5px;cursor:pointer;font-weight:bold}
+.yellow{background:#ffdb00;color:#222}
+.black{background:#292929;color:white}
+nav{background:#292929;padding:15px 6%;display:flex;gap:25px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px;cursor:pointer}
+.container{max-width:1200px;margin:25px auto;padding:0 15px}
+.hero{background:#292929;color:white;padding:30px;border-radius:8px}
+.hero h1{margin-top:0}
+.search{display:flex;gap:10px;margin-top:20px}
+input,select,textarea{padding:13px;border:1px solid #ddd;border-radius:5px;font:inherit;width:100%}
+.search input{flex:1}
+h2{font-size:21px}
+.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.category{background:white;border:1px solid #ddd;border-radius:7px;padding:20px;text-align:center;cursor:pointer}
+.category:hover,.category.active{border:2px solid #e0bd00;background:#fffbea}
+.category div{font-size:27px}
+.category b{display:block;margin-top:9px}
+.listings{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:17px}
+.card{background:white;border-radius:8px;border:1px solid #ddd;overflow:hidden}
+.card img{width:100%;height:175px;object-fit:cover;background:#ddd}
+.card-content{padding:15px}
+.card h3{margin:0 0 10px;font-size:17px}
+.price{font-size:22px;color:#a78800;font-weight:bold;margin:12px 0}
+.info{font-size:12px;color:#777}
+.seller{background:#f4f4f4;padding:10px;border-radius:5px;font-size:13px;margin:12px 0}
+.card button{width:100%}
+.empty{background:white;padding:45px;text-align:center;color:#777;border-radius:8px}
+footer{margin-top:60px;background:#292929;color:white;text-align:center;padding:30px}
+.modal-bg{display:none;position:fixed;inset:0;background:#0009;z-index:5;align-items:center;justify-content:center;padding:15px}
+.modal{background:white;width:100%;max-width:520px;max-height:90vh;overflow:auto;padding:25px;border-radius:9px}
+.modal h2{margin-top:0}
+.modal label{font-size:13px;font-weight:bold;display:block;margin-top:12px}
+.modal-actions{display:flex;gap:10px;margin-top:15px}
+.modal-actions button{flex:1}
+.notice{background:#fff8d8;padding:13px;border-radius:5px;font-size:13px;margin:15px 0;line-height:1.6}
+@media(max-width:600px){
+ .search{flex-direction:column}
+ header{padding:15px}
+ nav{gap:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">
+  sahibinden
+  <small>ROL HATAY • İLAN PLATFORMU</small>
+ </div>
+ <button class="yellow" onclick="openAdd()">+ Ücretsiz İlan Ver</button>
+</header>
+
+<nav>
+ <a onclick="filterCategory('Tümü')">Ana Sayfa</a>
+ <a onclick="filterCategory('Vasıta')">Vasıta</a>
+ <a onclick="filterCategory('Elektronik')">Elektronik</a>
+ <a onclick="filterCategory('Emlak')">Emlak</a>
+ <a onclick="filterCategory('Motosiklet')">Motosiklet</a>
+ <a onclick="filterCategory('Diğer')">Diğer</a>
+</nav>
+
+<div class="container">
+
+ <div class="hero">
+  <h1>Rol Hatay'da aradığın burada!</h1>
+  <p>İlanlara göz at, ürününü sat veya yeni bir şey keşfet.</p>
+  <div class="search">
+   <input id="search" placeholder="Ne aramıştın?" oninput="render()">
+   <button class="yellow" onclick="render()">Ara</button>
+  </div>
+ </div>
+
+ <h2>Kategoriler</h2>
+
+ <div class="categories">
+  <div class="category active" onclick="filterCategory('Tümü',this)">
+   <div>📋</div><b>Tüm İlanlar</b>
+  </div>
+  <div class="category" onclick="filterCategory('Vasıta',this)">
+   <div>🚗</div><b>Arabalar</b>
+  </div>
+  <div class="category" onclick="filterCategory('Elektronik',this)">
+   <div>📱</div><b>Telefonlar</b>
+  </div>
+  <div class="category" onclick="filterCategory('Motosiklet',this)">
+   <div>🏍️</div><b>Motosiklet</b>
+  </div>
+  <div class="category" onclick="filterCategory('Emlak',this)">
+   <div>🏠</div><b>Emlak</b>
+  </div>
+  <div class="category" onclick="filterCategory('Diğer',this)">
+   <div>📦</div><b>Diğer</b>
+  </div>
+ </div>
+
+ <h2>Vitrindeki İlanlar <span id="count" style="font-size:13px;color:#888"></span></h2>
+
+ <div class="listings" id="listings"></div>
+
+</div>
+
+<footer>
+ <h2>sahibinden</h2>
+ <p>Rol Hatay RP İlan Platformu</p>
+ <p>Bu platform oyun içi alışveriş ve rol yapma amacıyla hazırlanmıştır.</p>
+</footer>
+
+<!-- İLAN EKLEME -->
+
+<div class="modal-bg" id="addModal">
+ <div class="modal">
+  <h2>Ücretsiz İlan Ver</h2>
+
+  <form id="addForm">
+
+   <label>İlan Başlığı</label>
+   <input id="title" maxlength="70" required placeholder="Örn: BMW M4">
+
+   <label>Kategori</label>
+   <select id="category">
+    <option value="Vasıta">Araba / Vasıta</option>
+    <option value="Elektronik">Telefon / Elektronik</option>
+    <option value="Motosiklet">Motosiklet</option>
+    <option value="Emlak">Ev / Emlak</option>
+    <option value="Diğer">Diğer</option>
+   </select>
+
+   <label>Fiyat (Oyun TL)</label>
+   <input id="price" type="number" min="0" required placeholder="250000">
+
+   <label>Konum</label>
+   <input id="location" required placeholder="Hatay / Antakya">
+
+   <label>Discord Kullanıcı Adı</label>
+   <input id="discord" required maxlength="50" placeholder="Discord adın">
+
+   <label>Fotoğraf URL</label>
+   <input id="photo" type="url" placeholder="https://...">
+
+   <label>Açıklama</label>
+   <textarea id="description" rows="4" required placeholder="İlan açıklaması..."></textarea>
+
+   <div class="notice">
+    İlanını yayınladıktan sonra ekran görüntüsünü alıp sunucu sahibine göndererek onay iste.
+   </div>
+
+   <div class="modal-actions">
+    <button type="button" class="black" onclick="closeModals()">Vazgeç</button>
+    <button class="yellow" type="submit">İlanı Yayınla</button>
+   </div>
+
+  </form>
+ </div>
+</div>
+
+<!-- SATIN AL -->
+
+<div class="modal-bg" id="buyModal">
+ <div class="modal">
+  <h2>Satıcı Bilgileri</h2>
+  <div id="buyDetails"></div>
+
+  <div class="notice">
+   Satıcıyla Discord üzerinden iletişime geçerek oyun içi alışverişi gerçekleştirebilirsin.
+   Bu buton otomatik ödeme yapmaz.
+  </div>
+
+  <button class="black" style="width:100%" onclick="closeModals()">Kapat</button>
+ </div>
+</div>
+
+<script>
+
+// SADECE KULLANICININ EKLEDİĞİ İLANLAR
+let listings = JSON.parse(localStorage.getItem("hatayListings") || "[]");
+
+let currentCategory = "Tümü";
+
+function save(){
+ localStorage.setItem("hatayListings",JSON.stringify(listings));
+}
+
+function formatPrice(price){
+ return Number(price).toLocaleString("tr-TR")+" TL";
+}
+
+function render(){
+
+ const query=document.getElementById("search").value.toLocaleLowerCase("tr");
+
+ const filtered=listings.filter(x=>
+  (currentCategory==="Tümü" || x.category===currentCategory) &&
+  (
+   x.title.toLocaleLowerCase("tr").includes(query) ||
+   x.location.toLocaleLowerCase("tr").includes(query)
+  )
+ );
+
+ document.getElementById("count").textContent="("+filtered.length+")";
+
+ const area=document.getElementById("listings");
+ area.innerHTML="";
+
+ if(filtered.length===0){
+  area.innerHTML='<div class="empty">Henüz ilan bulunmuyor.<br><br>İlk ilanı sen ekle!</div>';
+  return;
+ }
+
+ filtered.forEach(x=>{
+
+  const card=document.createElement("div");
+  card.className="card";
+
+  const img=document.createElement("img");
+  img.src=x.photo || "https://placehold.co/600x400?text=Fotograf+Yok";
+  img.onerror=()=>img.src="https://placehold.co/600x400?text=Fotograf+Yok";
+
+  const content=document.createElement("div");
+  content.className="card-content";
+
+  const title=document.createElement("h3");
+  title.textContent=x.title;
+
+  const price=document.createElement("div");
+  price.className="price";
+  price.textContent=formatPrice(x.price);
+
+  const info=document.createElement("div");
+  info.className="info";
+  info.textContent=x.category+" • "+x.location;
+
+  const seller=document.createElement("div");
+  seller.className="seller";
+  seller.textContent="Discord: "+x.discord;
+
+  const desc=document.createElement("p");
+  desc.style.fontSize="13px";
+  desc.textContent=x.description;
+
+  const buy=document.createElement("button");
+  buy.className="yellow";
+  buy.textContent="Satın Al";
+  buy.onclick=()=>openBuy(x.id);
+
+  content.append(title,price,info,seller,desc,buy);
+  card.append(img,content);
+  area.appendChild(card);
+
+ });
+
+}
+
+function filterCategory(category,element){
+
+ currentCategory=category;
+
+ document.querySelectorAll(".category").forEach(x=>x.classList.remove("active"));
+
+ if(element)element.classList.add("active");
+
+ render();
+}
+
+function openAdd(){
+ document.getElementById("addModal").style.display="flex";
+}
+
+function closeModals(){
+ document.querySelectorAll(".modal-bg").forEach(x=>x.style.display="none");
+}
+
+// YENİ İLAN OLUŞTURMA
+
+document.getElementById("addForm").addEventListener("submit",function(e){
+
+ e.preventDefault();
+
+ const listing={
+  id:Date.now(),
+  title:document.getElementById("title").value.trim(),
+  category:document.getElementById("category").value,
+  price:Number(document.getElementById("price").value),
+  location:document.getElementById("location").value.trim(),
+  discord:document.getElementById("discord").value.trim(),
+  photo:document.getElementById("photo").value.trim(),
+  description:document.getElementById("description").value.trim()
+ };
+
+ listings.unshift(listing);
+
+ save();
+
+ this.reset();
+
+ closeModals();
+
+ currentCategory="Tümü";
+
+ document.querySelectorAll(".category").forEach(x=>x.classList.remove("active"));
+ document.querySelector(".category").classList.add("active");
+
+ render();
+
+ alert("İlanın oluşturuldu! Ekran görüntüsünü sunucu sahibine gönderebilirsin.");
+
+});
+
+// SATIN AL
+
+function openBuy(id){
+
+ const x=listings.find(item=>item.id===id);
+ if(!x)return;
+
+ const area=document.getElementById("buyDetails");
+ area.innerHTML="";
+
+ const details=[
+  ["İlan",x.title],
+  ["Fiyat",formatPrice(x.price)],
+  ["Kategori",x.category],
+  ["Konum",x.location],
+  ["Satıcı Discord",x.discord],
+  ["Açıklama",x.description]
+ ];
+
+ details.forEach(([label,value])=>{
+
+  const p=document.createElement("p");
+  const b=document.createElement("b");
+
+  b.textContent=label+": ";
+  p.append(b,document.createTextNode(value));
+
+  area.appendChild(p);
+
+ });
+
+ document.getElementById("buyModal").style.display="flex";
+}
+
+// İLK AÇILIŞ
+
+render();
+
+</script>
+
+</body>
+</html>
